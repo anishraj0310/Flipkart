@@ -36,11 +36,13 @@ public class TestCases {
 
         System.out.println("Sorting by Popularity...");
         Wrappers.click(driver, By.xpath("//div[contains(text(),'Popularity')]"));
+        Wrappers.smallWait(10000);
+        Wrappers.scrollDown(driver);
         Wrappers.smallWait(5000);
 
         // Rating container under each product
         List<WebElement> ratings = Wrappers.getElements(driver,
-                By.xpath("//div[@class='XQDdHH']"));
+                By.xpath("//span[@class='_3LWZlK']"));
 
         int count = 0;
         for (WebElement r : ratings) {
@@ -70,10 +72,12 @@ public class TestCases {
         System.out.println("Searching for: iPhone");
         Wrappers.type(driver, By.name("q"), "iPhone");
         Wrappers.enter(driver, By.name("q"));
+        Wrappers.smallWait(10000);
+        Wrappers.scrollDown(driver);
         Wrappers.smallWait(5000);
 
         List<WebElement> items = Wrappers.getElements(driver,
-                By.xpath("//div[@class='tUxRFH']"));
+                By.xpath("//div[contains(@class, 'tUxRFH') or contains(@class, 'cPHDOP') or contains(@class, 'slAVV4')]"));
 
         System.out.println("Items with discount > 17%:");
         System.out.println("------------------------------------");
@@ -81,7 +85,7 @@ public class TestCases {
         for (WebElement item : items) {
             try {
                 String title = Wrappers.getText(item.findElement(By.xpath(".//div[@class='KzDlHZ']")));
-                String discount = Wrappers.getText(item.findElement(By.xpath(".//div[contains(text(),'% off')]")));
+                String discount = Wrappers.getText(item.findElement(By.xpath(".//div[@class='_3Ay6Sb']")));
 
                 if (discount.contains("%")) {
                     int disc = Integer.parseInt(discount.replace("% off", "").trim());
@@ -116,9 +120,11 @@ public class TestCases {
 
         System.out.println("Applying filter: 4-Star & above");
         Wrappers.click(driver, By.xpath("//div[contains(text(),'4') and contains(text(),'above')]"));
+        Wrappers.smallWait(10000);
+        Wrappers.scrollDown(driver);
         Wrappers.smallWait(5000);
 
-        List<WebElement> items = Wrappers.getElements(driver, By.xpath("//div[@class='tUxRFH']"));
+        List<WebElement> items = Wrappers.getElements(driver, By.xpath("//div[contains(@class, 'tUxRFH') or contains(@class, 'cPHDOP') or contains(@class, 'slAVV4')]"));
 
         class MugItem {
             String title;
@@ -135,7 +141,7 @@ public class TestCases {
                 m.title = Wrappers.getText(item.findElement(By.xpath(".//div[@class='KzDlHZ']")));
 
                 String reviewStr = Wrappers.getText(
-                        item.findElement(By.xpath(".//span[contains(text(),'Reviews')]")));
+                        item.findElement(By.xpath(".//span[@class='_2_R_DZ']")));
 
                 m.reviews = Integer.parseInt(reviewStr.replace("Reviews", "").replace(",", "").trim());
 
