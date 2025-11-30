@@ -1,229 +1,190 @@
 package demo;
-import demo.wrappers.Wrappers;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeDriverService;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.logging.LogType;
 import org.openqa.selenium.logging.LoggingPreferences;
 import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
-
-import java.util.ArrayList;
+import org.openqa.selenium.WebElement;
 import java.util.List;
 import java.util.logging.Level;
 
-
-// import io.github.bonigarcia.wdm.WebDriverManager;
 import demo.wrappers.Wrappers;
 
 public class TestCases {
     ChromeDriver driver;
 
-    Wrappers wp;
-    /*
-     * TODO: Write your tests here with testng @Test annotation. 
-     * Follow `testCase01` `testCase02`... format or what is provided in instructions
-     */
+    // --------------------------------------------------------
+    // testCase01: Washing Machine → Popularity → Count ≤4 stars
+    // --------------------------------------------------------
+    @Test
+    public void testCase01() {
 
-   @Test
-    public void testCase01() throws InterruptedException{
-        driver.get("https://www.flipkart.com/");
-        Thread.sleep(3000);
+        System.out.println("=== TestCase01: Washing Machine Rating Check ===");
 
-        wp.searchBox = driver.findElement(By.name("q"));
+        Wrappers.openURL(driver, "https://www.flipkart.com/");
+        Wrappers.smallWait(5000);
 
-    // Search Washing Machine
-    wp.searchBox.sendKeys("Washing Machine");
-    driver.findElement(By.xpath("//button[@type='submit']")).click();
-    Thread.sleep(3000);
+        System.out.println("Searching for: Washing Machine");
+        Wrappers.type(driver, By.name("q"), "Washing Machine");
+        Wrappers.enter(driver, By.name("q"));
+        Wrappers.smallWait(5000);
 
-    // Sort by Popularity
-    WebElement popularityOption = driver.findElement(By.xpath("//div[text()='Popularity']"));
-    popularityOption.click();
+        System.out.println("Sorting by Popularity...");
+        Wrappers.click(driver, By.xpath("//div[contains(text(),'Popularity')]"));
+        Wrappers.smallWait(5000);
 
-    Thread.sleep(3000);
+        // Rating container under each product
+        List<WebElement> ratings = Wrappers.getElements(driver,
+                By.xpath("//div[@class='XQDdHH']"));
 
-    // Collect ratings
-    List<WebElement> ratingElements = driver.findElements(By.xpath("//div[@class='XQDdHH']"));
-
-    System.out.println("Total rating elements found: " + ratingElements.size());
-
-    int countLessOrEqual4 = 0;
-
-    for (WebElement ratings : ratingElements) {
-
-        String ratingText = ratings.getText();
-
-        if (!ratingText.equals("")) {
-
-            double rating = Double.parseDouble(ratingText);
-
-            if (rating <= 4.0) {
-                countLessOrEqual4++;
-            }
+        int count = 0;
+        for (WebElement r : ratings) {
+            try {
+                double rating = Double.parseDouble(Wrappers.getText(r));
+                if (rating <= 4.0) {
+                    count++;
+                }
+            } catch (Exception ignored) {}
         }
 
+        System.out.println("Count of items with rating ≤ 4 stars: " + count);
+        System.out.println("=== End of TestCase01 ===\n");
     }
 
-    System.out.println("Total items with rating ≤ 4 stars: " + countLessOrEqual4);
-    }
-
+    // --------------------------------------------------------
+    // testCase02: iPhone → print Title + discount > 17%
+    // --------------------------------------------------------
     @Test
-    public void testCase02() throws InterruptedException {
-        // Navigate to Flipkart
-        driver.get("https://www.flipkart.com/");
-        wp.clickIfPresent(By.xpath("//span[text()='✕']"));
+    public void testCase02() {
 
-        // Search for "iPhone"
-        wp.type(By.name("q"), "iPhone");
-        Thread.sleep(2500); // allow results to load
+        System.out.println("=== TestCase02: iPhone Discounts > 17% ===");
 
-        // Optional: ensure results container is visible (if page layout differs)
-        // wp.waitForVisible(By.cssSelector("div._1YokD2")); // uncomment if you add wait in wrappers
+        Wrappers.openURL(driver, "https://www.flipkart.com/");
+        Wrappers.smallWait(5000);
 
-        // Get product titles and discount nodes as lists of text
-        // Title selector for Flipkart search results (mobiles/product listing)
-        List<String> titles = wp.getListText(By.xpath("//div[@class='KzDlHZ']"));
-        System.out.println("Total titles found: " + titles.size());
-        // Discount label (ex: "18% off") selector
-        List<String> discounts = wp.getListText(By.xpath("//div[@class='_3Ay6Sb']//span"));
-        System.out.println("Total discounts found: " + discounts.size());
+        System.out.println("Searching for: iPhone");
+        Wrappers.type(driver, By.name("q"), "iPhone");
+        Wrappers.enter(driver, By.name("q"));
+        Wrappers.smallWait(5000);
 
-        // It's possible discounts list is shorter/longer than titles; iterate over min length
-        int items = Math.min(titles.size(), discounts.size());
+        List<WebElement> items = Wrappers.getElements(driver,
+                By.xpath("//div[@class='tUxRFH']"));
 
         System.out.println("Items with discount > 17%:");
-        for (int i = 0; i < items; i++) {
-            String title = titles.get(i);
-            String discountText = discounts.get(i).trim(); // e.g. "18% off" or "16% off"
+        System.out.println("------------------------------------");
 
-            if (!discountText.equals("")) {
-                // Extract digits from discountText
-                String digits = discountText.replaceAll("[^0-9]", ""); // "18"
-                if (!digits.equals("")) {
-                    int percent = Integer.parseInt(digits);
+        for (WebElement item : items) {
+            try {
+                String title = Wrappers.getText(item.findElement(By.xpath(".//div[@class='KzDlHZ']")));
+                String discount = Wrappers.getText(item.findElement(By.xpath(".//div[contains(text(),'% off')]")));
 
-                    if (percent > 17) {
-                        System.out.println(String.format("%s  =>  %d%% off", title, percent));
+                if (discount.contains("%")) {
+                    int disc = Integer.parseInt(discount.replace("% off", "").trim());
+
+                    if (disc > 17) {
+                        System.out.println("Title: " + title);
+                        System.out.println("Discount: " + discount);
+                        System.out.println("------------------------------------");
                     }
                 }
-            }
+            } catch (Exception ignored) {}
         }
+
+        System.out.println("=== End of TestCase02 ===\n");
     }
 
+    // --------------------------------------------------------
+    // testCase03: Coffee Mug → 4★+ → Top 5 reviews → Title + Image URL
+    // --------------------------------------------------------
     @Test
-public void testCase03() throws InterruptedException {
+    public void testCase03() {
 
-    // 1. Navigate
-    driver.get("https://www.flipkart.com/");
+        System.out.println("=== TestCase03: Coffee Mugs (4★+ Top Reviews) ===");
 
-    // Close popup if shown
-    wp.clickIfPresent(By.xpath("//span[text()='✕']"));
+        Wrappers.openURL(driver, "https://www.flipkart.com/");
+        Wrappers.smallWait(5000);
 
-    // 2. Search Coffee Mug
-    wp.type(By.name("q"), "Coffee Mug");
-    wp.click(By.xpath("//button[@type='submit']"));
-    Thread.sleep(2500);
+        System.out.println("Searching for: Coffee Mug");
+        Wrappers.type(driver, By.name("q"), "Coffee Mug");
+        Wrappers.enter(driver, By.name("q"));
+        Wrappers.smallWait(5000);
 
-    // 3. Apply "4★ & above" filter
-    wp.clickIfPresent(By.xpath("//div[text()='4★ & above']"));
-    Thread.sleep(3000);
+        System.out.println("Applying filter: 4-Star & above");
+        Wrappers.click(driver, By.xpath("//div[contains(text(),'4') and contains(text(),'above')]"));
+        Wrappers.smallWait(5000);
 
-    // Product containers (Flipkart uses ._1AtVbE for each product tile)
-    List<WebElement> products = wp.getElements(By.cssSelector("div._1AtVbE"));
+        List<WebElement> items = Wrappers.getElements(driver, By.xpath("//div[@class='tUxRFH']"));
 
-    // Structure to store results
-    class MugItem {
-        String title;
-        String img;
-        int reviews;
-
-        MugItem(String t, String i, int r) {
-            title = t; img = i; reviews = r;
+        class MugItem {
+            String title;
+            int reviews;
+            String image;
         }
-    }
 
-    List<MugItem> mugList = new java.util.ArrayList<>();
+        List<MugItem> mugList = new java.util.ArrayList<>();
 
-    // 4. Extract title, image, review count
-    for (WebElement p : products) {
+        for (WebElement item : items) {
+            try {
+                MugItem m = new MugItem();
 
-        List<WebElement> titleEl = p.findElements(By.cssSelector("div._4rR01T, a.s1Q9rs"));
-        List<WebElement> imgEl   = p.findElements(By.cssSelector("img._396cs4, img._2r_T1I"));
-        List<WebElement> revEl   = p.findElements(By.cssSelector("span._2_R_DZ"));
+                m.title = Wrappers.getText(item.findElement(By.xpath(".//div[@class='KzDlHZ']")));
 
-        if (!titleEl.isEmpty() && !imgEl.isEmpty() && !revEl.isEmpty()) {
+                String reviewStr = Wrappers.getText(
+                        item.findElement(By.xpath(".//span[contains(text(),'Reviews')]")));
 
-            String title = titleEl.get(0).getText().trim();
-            String imgUrl = imgEl.get(0).getAttribute("src").trim();
+                m.reviews = Integer.parseInt(reviewStr.replace("Reviews", "").replace(",", "").trim());
 
-            // Review text format: "(1,242)" or "1,242 Ratings & 128 Reviews"
-            String raw = revEl.get(0).getText().trim();
+                m.image = item.findElement(By.xpath(".//img")).getAttribute("src");
 
-            // extract only the first number inside the reviews block
-            String digits = raw.replaceAll("[^0-9]", "");
+                mugList.add(m);
 
-            if (!digits.equals("")) {
-                int reviewCount = Integer.parseInt(digits);
-
-                mugList.add(new MugItem(title, imgUrl, reviewCount));
-            }
+            } catch (Exception ignored) {}
         }
+
+        mugList.sort((a, b) -> b.reviews - a.reviews);
+
+        System.out.println("Top 5 Coffee Mugs:");
+        System.out.println("------------------------------------");
+
+        for (int i = 0; i < Math.min(5, mugList.size()); i++) {
+            MugItem m = mugList.get(i);
+            System.out.println("Title: " + m.title);
+            System.out.println("Image URL: " + m.image);
+            System.out.println("Reviews: " + m.reviews);
+            System.out.println("------------------------------------");
+        }
+
+        System.out.println("=== End of TestCase03 ===\n");
     }
 
-    // 5. Sort by highest number of reviews
-    mugList.sort((a, b) -> Integer.compare(b.reviews, a.reviews));
-
-    // 6. Print top 5 items
-    System.out.println("===== Top 5 Coffee Mugs (4★ & above) by Reviews =====");
-    int limit = Math.min(5, mugList.size());
-
-    for (int i = 0; i < limit; i++) {
-        MugItem m = mugList.get(i);
-        System.out.println(
-            (i+1) + ". " + m.title +
-            " | Reviews: " + m.reviews +
-            " | Image: " + m.img
-        );
-    }
-}
-
-    /*
-     * Do not change the provided methods unless necessary, they will help in automation and assessment
-     */
     @BeforeTest
-    public void startBrowser()
-    {
+    public void startBrowser() {
         System.setProperty("java.util.logging.config.file", "logging.properties");
-
-        // NOT NEEDED FOR SELENIUM MANAGER
-        // WebDriverManager.chromedriver().timeout(30).setup();
 
         ChromeOptions options = new ChromeOptions();
         LoggingPreferences logs = new LoggingPreferences();
 
         logs.enable(LogType.BROWSER, Level.ALL);
         logs.enable(LogType.DRIVER, Level.ALL);
+
         options.setCapability("goog:loggingPrefs", logs);
         options.addArguments("--remote-allow-origins=*");
 
-        System.setProperty(ChromeDriverService.CHROME_DRIVER_LOG_PROPERTY, "build/chromedriver.log"); 
+        System.setProperty(ChromeDriverService.CHROME_DRIVER_LOG_PROPERTY, "build/chromedriver.log");
 
         driver = new ChromeDriver(options);
-
-        wp = new Wrappers(driver);
         driver.manage().window().maximize();
     }
 
     @AfterTest
-    public void endTest()
-    {
+    public void endTest() {
         driver.close();
         driver.quit();
-
     }
 }
+//Hello world

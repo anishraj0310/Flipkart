@@ -1,12 +1,5 @@
 package demo.wrappers;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -14,42 +7,42 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
+import java.util.List;
 
 public class Wrappers {
-    private WebDriver driver;
-    public WebElement searchBox;
 
-    public Wrappers(WebDriver driver) {
-        this.driver = driver;
+    public static void openURL(WebDriver driver, String url) {
+        driver.get(url);
     }
 
-    /*
-     * Write your selenium wrappers here
-     */
-
-    public void clickIfPresent(By locator) {
-        List<WebElement> list = driver.findElements(locator);
-        if (!list.isEmpty()) {
-            list.get(0).click();
-        }
+    public static WebElement waitForVisible(WebDriver driver, By locator, int seconds) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(seconds));
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
-    public void type(By locator, String text) {
-        WebElement element = driver.findElement(locator);
-        element.clear();
-        element.sendKeys(text + Keys.ENTER);
+    public static void click(WebDriver driver, By locator) {
+        waitForVisible(driver, locator, 20).click();
     }
 
-    public void click(By locator) {
-        driver.findElement(locator).click();
+    public static void type(WebDriver driver, By locator, String text) {
+        WebElement el = waitForVisible(driver, locator, 20);
+        el.clear();
+        el.sendKeys(text);
     }
 
-    public List<String> getListText(By locator) {
-        List<WebElement> elements = driver.findElements(locator);
-        return elements.stream().map(WebElement::getText).collect(Collectors.toList());
+    public static void enter(WebDriver driver, By locator) {
+        waitForVisible(driver, locator, 20).sendKeys(Keys.ENTER);
     }
 
-    public List<WebElement> getElements(By locator) {
+    public static List<WebElement> getElements(WebDriver driver, By locator) {
         return driver.findElements(locator);
+    }
+
+    public static String getText(WebElement el) {
+        return el.getText().trim();
+    }
+
+    public static void smallWait(int ms) {
+        try { Thread.sleep(ms); } catch (Exception e) {}
     }
 }
