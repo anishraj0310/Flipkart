@@ -45,8 +45,4 @@ public class Wrappers {
     public static void smallWait(int ms) {
         try { Thread.sleep(ms); } catch (Exception e) {}
     }
-
-    public static void scrollDown(WebDriver driver) {
-        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("window.scrollTo(0, document.body.scrollHeight);");
-    }
 }
